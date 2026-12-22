@@ -1,5 +1,7 @@
 # Thief Chase 3D
 
+![Thief Chase 3D](public/title-cover.jpg)
+
 A 3D endless runner chase game built with **React**, **Vite**, **Three.js**, and **Web Audio API**. Sprint along a continuous winding road through City, Forest, Hills, and Bridge environments, dodge obstacles, collect throwable objects, and catch all 10 unique thieves!
 
 ---

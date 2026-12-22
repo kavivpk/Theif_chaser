@@ -12,10 +12,23 @@ export function MainMenu({
     <div className="menu-overlay" role="region" aria-label="Main Menu">
       <div className="menu-panel">
         <div className="menu-title-block">
-          <h1 className="menu-logo">
-            <span className="menu-logo-top">THIEF CHASE</span>
-            <span className="menu-logo-3d">3D</span>
-          </h1>
+          <div className="menu-brand-lockup">
+            <img
+              src="./title-icon.jpg"
+              onError={(e) => {
+                if (!e.currentTarget.dataset.fb) {
+                  e.currentTarget.dataset.fb = '1';
+                  e.currentTarget.src = './title-icon.svg';
+                }
+              }}
+              alt="Thief Chase 3D emblem"
+              className="menu-title-img"
+            />
+            <h1 className="menu-logo">
+              <span className="menu-logo-top">THIEF CHASE</span>
+              <span className="menu-logo-3d">3D</span>
+            </h1>
+          </div>
           <p className="menu-tagline">
             Dodge traffic, sprint the city turns, and bring down all 10 bandits.
           </p>
