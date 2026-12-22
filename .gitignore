@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Production build & release archives
+dist/
+*.zip
+
+# Environment & local config
+.env
+.env.*
+!.env.example
+
+# Agent tooling / local caches
+.agents/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
