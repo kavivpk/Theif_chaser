@@ -9,6 +9,10 @@ export default defineConfig({
     host: true,
   },
   build: {
+    minify: 'esbuild',
+    sourcemap: false,
+    assetsInlineLimit: 4096,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks: {

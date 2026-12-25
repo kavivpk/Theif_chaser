@@ -13,7 +13,7 @@ export function PauseModal({
             PAUSED
           </h2>
           <p className="modal-subtitle modal-subtitle--tight">
-            The street chase is on hold.
+            The street chase is on hold. Press Space or Resume to continue.
           </p>
         </div>
 

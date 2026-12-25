@@ -62,17 +62,17 @@ export class InputController {
       this.handlers.onLaneDelta?.(-1);
     } else if (event.code === 'ArrowRight' || event.code === 'KeyD') {
       this.handlers.onLaneDelta?.(1);
-    } else if (
-      event.code === 'ArrowUp' ||
-      event.code === 'KeyW' ||
-      event.code === 'Space'
-    ) {
+    } else if (event.code === 'ArrowUp' || event.code === 'KeyW') {
       this.handlers.onJump?.();
     } else if (event.code === 'ArrowDown' || event.code === 'KeyS') {
       this.handlers.onSlide?.();
     } else if (THROW_KEYS.has(event.code)) {
       this.handlers.onThrow?.();
-    } else if (event.code === 'Escape' || event.code === 'KeyP') {
+    } else if (
+      event.code === 'Space' ||
+      event.code === 'Escape' ||
+      event.code === 'KeyP'
+    ) {
       this.handlers.onPauseToggle?.();
     }
   }

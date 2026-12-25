@@ -5,7 +5,7 @@ export function LoadingScreen({ progress, statusText, isDone }) {
       aria-hidden={isDone}
     >
       <div className="loading-card">
-        <h1 className="loading-title">THIEF CHASE 3D</h1>
+        <h1 className="loading-title">THIEF CHASER</h1>
         <p className="loading-subtitle">Preparing the single winding city chase.</p>
         <div
           className="loading-bar-track"

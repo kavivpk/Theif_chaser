@@ -7,6 +7,7 @@ import { GAME_CONFIG, THROWABLE_OBJECTS } from '../src/game/config.js';
 import { AssetLibrary } from '../src/game/world/AssetLibrary.js';
 import { ObstacleManager } from '../src/game/systems/ObstacleManager.js';
 import { EffectsManager } from '../src/game/systems/EffectsManager.js';
+import { PokiBridge } from '../src/game/systems/PokiBridge.js';
 
 test('Audit fixes: AssetLibrary has zero dead geometries, ObstacleManager safe default gap, HowToPlay damage sync', () => {
   const assets = new AssetLibrary();
@@ -63,4 +64,38 @@ test('CrazyGames HTML5 build config uses relative asset paths without dev-server
     assert.ok(html.includes('./assets/'), 'Built dist/index.html must reference relative ./assets/ paths');
     assert.equal(html.includes('localhost'), false);
   }
+});
+
+test('PokiBridge fires lifecycle events safely and degrades gracefully when SDK is blocked or missing', async () => {
+  const calls = [];
+  const mockSdk = {
+    init: async () => calls.push('init'),
+    gameLoadingFinished: () => calls.push('loaded'),
+    gameplayStart: () => calls.push('start'),
+    gameplayStop: () => calls.push('stop'),
+    commercialBreak: async (cb) => {
+      cb?.();
+      calls.push('break');
+    },
+  };
+
+  const bridge = new PokiBridge(() => mockSdk);
+  assert.equal(await bridge.init(), true);
+  bridge.gameLoadingFinished();
+  bridge.gameLoadingFinished(); // Guarded against duplicate send
+  bridge.gameplayStart();
+  bridge.gameplayStart();       // Guarded against duplicate start
+  bridge.gameplayStop();
+  bridge.gameplayStop();        // Guarded against duplicate stop
+  await bridge.commercialBreak();
+
+  assert.deepEqual(calls, ['init', 'loaded', 'start', 'stop', 'break']);
+
+  // Ad-blocker / offline fallback: missing SDK never throws
+  const blockedBridge = new PokiBridge(() => null);
+  assert.equal(await blockedBridge.init(), false);
+  blockedBridge.gameLoadingFinished();
+  blockedBridge.gameplayStart();
+  blockedBridge.gameplayStop();
+  await blockedBridge.commercialBreak();
 });

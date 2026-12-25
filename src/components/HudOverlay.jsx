@@ -179,7 +179,7 @@ export function HudOverlay({
               onTouchStart={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
               aria-label="Pause game"
-              title="Pause (Esc / P)"
+              title="Pause (Space / Esc / P)"
             >
               <svg viewBox="0 0 24 24" className="hud-pause-svg" aria-hidden="true">
                 <rect x="6.5" y="5" width="3.8" height="14" rx="1.4" fill="currentColor" />
@@ -243,7 +243,7 @@ export function HudOverlay({
 
       <div className="hud-bottom">
         <div className={`hud-bottom-hint ${showHint ? '' : 'hud-bottom-hint--faded'}`}>
-          Arrows / WASD or swipe · Press Q / Z or Double-tap to throw
+          Arrows / WASD or swipe · Q / Z or Double-tap throw · Space pause
         </div>
       </div>
     </div>

@@ -21,12 +21,12 @@ export function MainMenu({
                   e.currentTarget.src = './title-icon.svg';
                 }
               }}
-              alt="Thief Chase 3D emblem"
+              alt="Thief Chaser emblem"
               className="menu-title-img"
             />
-            <h1 className="menu-logo">
-              <span className="menu-logo-top">THIEF CHASE</span>
-              <span className="menu-logo-3d">3D</span>
+            <h1 className="menu-logo" aria-label="THIEF CHASER">
+              <span className="menu-logo-top">THIEF</span>
+              <span className="menu-logo-accent">CHASER</span>
             </h1>
           </div>
           <p className="menu-tagline">

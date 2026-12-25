@@ -154,7 +154,7 @@ test('Menu showcase animates hero, background thief, and camera without starting
   thief.dispose();
 });
 
-test('Escape and P keys toggle pause and sensitivity scales swipe threshold', () => {
+test('Space, Escape, and P keys toggle pause and sensitivity scales swipe threshold', () => {
   const originalWindow = globalThis.window;
   const mockWindow = createMockEventTarget();
   globalThis.window = mockWindow;
@@ -171,6 +171,7 @@ test('Escape and P keys toggle pause and sensitivity scales swipe threshold', ()
       { sensitivity: 1.5 }
     );
 
+    mockWindow.emit('keydown', { code: 'Space', repeat: false, preventDefault() {} });
     mockWindow.emit('keydown', { code: 'Escape', repeat: false, preventDefault() {} });
     mockWindow.emit('keydown', { code: 'KeyP', repeat: false, preventDefault() {} });
 
@@ -183,7 +184,7 @@ test('Escape and P keys toggle pause and sensitivity scales swipe threshold', ()
     });
     target.emit('touchend', { cancelable: true, preventDefault() {}, changedTouches: [] });
 
-    assert.deepEqual(events, ['pause', 'pause', 'lane:1']);
+    assert.deepEqual(events, ['pause', 'pause', 'pause', 'lane:1']);
     input.dispose();
   } finally {
     globalThis.window = originalWindow;
@@ -194,11 +195,20 @@ test('UI screens contain all required Step 6 elements and keep bottom-right THRO
   const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 
   const mainMenu = read('../src/components/MainMenu.jsx');
-  assert.ok(mainMenu.includes('THIEF CHASE'));
+  assert.ok(mainMenu.includes('THIEF CHASER'));
+  assert.equal(/\b3d\b/i.test(mainMenu), false, 'MainMenu must not contain 3D branding');
   assert.ok(mainMenu.includes('PLAY'));
   assert.ok(mainMenu.includes('HOW TO PLAY'));
   assert.ok(mainMenu.includes('SETTINGS'));
   assert.ok(mainMenu.includes('BEST SCORE'));
+
+  const loadingScreen = read('../src/components/LoadingScreen.jsx');
+  assert.ok(loadingScreen.includes('THIEF CHASER'));
+  assert.equal(/\b3d\b/i.test(loadingScreen), false, 'LoadingScreen must not contain 3D branding');
+
+  const indexHtml = read('../index.html');
+  assert.ok(indexHtml.includes('<title>Thief Chaser</title>'));
+  assert.equal(/\b3d\b/i.test(indexHtml), false, 'index.html must not contain 3D branding');
 
   const pauseModal = read('../src/components/PauseModal.jsx');
   assert.ok(pauseModal.includes('RESUME'));

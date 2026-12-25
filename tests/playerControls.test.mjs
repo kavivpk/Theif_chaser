@@ -138,7 +138,7 @@ test('Slide system animates, recovers to run without getting stuck, and supports
   player.dispose();
 });
 
-test('Keyboard controls map Arrow/WASD/Space correctly and block repeat/scroll', () => {
+test('Keyboard controls map Arrow/WASD for movement and Spacebar for pause/resume while blocking repeat/scroll', () => {
   const originalWindow = globalThis.window;
   const mockWindow = createMockEventTarget();
   globalThis.window = mockWindow;
@@ -151,6 +151,7 @@ test('Keyboard controls map Arrow/WASD/Space correctly and block repeat/scroll',
       onLaneDelta: (d) => events.push(`lane:${d}`),
       onJump: () => events.push('jump'),
       onSlide: () => events.push('slide'),
+      onPauseToggle: () => events.push('pause'),
     });
 
     const fireKey = (code, repeat = false) => {
@@ -185,7 +186,7 @@ test('Keyboard controls map Arrow/WASD/Space correctly and block repeat/scroll',
       'lane:1',
       'jump',
       'jump',
-      'jump',
+      'pause',
       'slide',
       'slide',
     ]);

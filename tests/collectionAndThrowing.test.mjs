@@ -153,6 +153,7 @@ test('Left-hand throw keys (Q, Z) trigger throw while extra keys are ignored and
       onJump: () => calls.push('jump'),
       onSlide: () => calls.push('slide'),
       onThrow: () => calls.push('throw'),
+      onPauseToggle: () => calls.push('pause'),
     });
 
     mockWindow.emit('keydown', { code: 'KeyQ', repeat: false, preventDefault() {} });
@@ -164,10 +165,11 @@ test('Left-hand throw keys (Q, Z) trigger throw while extra keys are ignored and
     mockWindow.emit('keydown', { code: 'KeyQ', ctrlKey: true, repeat: false, preventDefault() {} });
 
     mockWindow.emit('keydown', { code: 'ArrowLeft', repeat: false, preventDefault() {} });
+    mockWindow.emit('keydown', { code: 'KeyW', repeat: false, preventDefault() {} });
     mockWindow.emit('keydown', { code: 'Space', repeat: false, preventDefault() {} });
     mockWindow.emit('keydown', { code: 'ArrowDown', repeat: false, preventDefault() {} });
 
-    assert.deepEqual(calls, ['throw', 'throw', 'lane:-1', 'jump', 'slide']);
+    assert.deepEqual(calls, ['throw', 'throw', 'lane:-1', 'jump', 'pause', 'slide']);
     input.dispose();
   } finally {
     globalThis.window = originalWindow;

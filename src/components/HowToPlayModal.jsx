@@ -13,7 +13,7 @@ const GUIDE_ITEMS = [
   {
     icon: 'jump',
     title: 'Jump & Slide',
-    desc: 'Press W / Up / Space or swipe up to jump cones, barriers & crates. Press S / Down or swipe down under overhead gates.',
+    desc: 'Press W / Up arrows or swipe up to clear barriers & crates. Press S / Down or swipe down under overhead gates. Spacebar pauses or resumes.',
   },
   {
     icon: 'pickup',
