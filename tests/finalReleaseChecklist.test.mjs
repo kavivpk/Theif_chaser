@@ -1,13 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import * as THREE from 'three';
 
-import { GAME_CONFIG, THROWABLE_OBJECTS } from '../src/game/config.js';
+import { GAME_CONFIG } from '../src/game/config.js';
 import { AssetLibrary } from '../src/game/world/AssetLibrary.js';
 import { ObstacleManager } from '../src/game/systems/ObstacleManager.js';
 import { EffectsManager } from '../src/game/systems/EffectsManager.js';
-import { PokiBridge } from '../src/game/systems/PokiBridge.js';
+
+function collectTextFiles(dirPath, out = []) {
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const full = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      collectTextFiles(full, out);
+    } else if (/\.(js|jsx|css|html|json|md)$/i.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
 
 test('Audit fixes: AssetLibrary has zero dead geometries, ObstacleManager safe default gap, HowToPlay damage sync', () => {
   const assets = new AssetLibrary();
@@ -54,7 +66,7 @@ test('EffectsManager reuses cached materials cleanly across multiple bursts', ()
   assert.equal(effects.materialCache.size, 0);
 });
 
-test('CrazyGames HTML5 build config uses relative asset paths without dev-server dependencies', () => {
+test('HTML5 production build config uses relative asset paths without dev-server dependencies', () => {
   const viteConfig = fs.readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
   assert.ok(viteConfig.includes("base: './'"));
 
@@ -66,36 +78,20 @@ test('CrazyGames HTML5 build config uses relative asset paths without dev-server
   }
 });
 
-test('PokiBridge fires lifecycle events safely and degrades gracefully when SDK is blocked or missing', async () => {
-  const calls = [];
-  const mockSdk = {
-    init: async () => calls.push('init'),
-    gameLoadingFinished: () => calls.push('loaded'),
-    gameplayStart: () => calls.push('start'),
-    gameplayStop: () => calls.push('stop'),
-    commercialBreak: async (cb) => {
-      cb?.();
-      calls.push('break');
-    },
-  };
+test('Project source files contain zero external portal brand names', () => {
+  const rootDir = path.resolve(process.cwd());
+  const srcFiles = collectTextFiles(path.join(rootDir, 'src'));
+  const rootFiles = ['index.html', 'package.json', 'README.md', 'vite.config.js']
+    .map((f) => path.join(rootDir, f))
+    .filter((f) => fs.existsSync(f));
+  const forbidden = new RegExp(`\\b(${'po' + 'ki'}|${'crazy' + 'games'}|${'crazy_' + 'games'})\\b`, 'i');
 
-  const bridge = new PokiBridge(() => mockSdk);
-  assert.equal(await bridge.init(), true);
-  bridge.gameLoadingFinished();
-  bridge.gameLoadingFinished(); // Guarded against duplicate send
-  bridge.gameplayStart();
-  bridge.gameplayStart();       // Guarded against duplicate start
-  bridge.gameplayStop();
-  bridge.gameplayStop();        // Guarded against duplicate stop
-  await bridge.commercialBreak();
-
-  assert.deepEqual(calls, ['init', 'loaded', 'start', 'stop', 'break']);
-
-  // Ad-blocker / offline fallback: missing SDK never throws
-  const blockedBridge = new PokiBridge(() => null);
-  assert.equal(await blockedBridge.init(), false);
-  blockedBridge.gameLoadingFinished();
-  blockedBridge.gameplayStart();
-  blockedBridge.gameplayStop();
-  await blockedBridge.commercialBreak();
+  for (const filePath of [...srcFiles, ...rootFiles]) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    assert.equal(
+      forbidden.test(content),
+      false,
+      `Unexpected external brand name found in ${filePath}`
+    );
+  }
 });

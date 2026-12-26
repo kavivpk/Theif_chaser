@@ -35,6 +35,7 @@ export class InputController {
     this.lastTouchEndTime = -1000;
 
     this.handleKeyDown = this.#onKeyDown.bind(this);
+    this.handleKeyUp = this.#onKeyUp.bind(this);
     this.handleDblClick = this.#onDblClick.bind(this);
     this.handleTouchStart = this.#onTouchStart.bind(this);
     this.handleTouchMove = this.#onTouchMove.bind(this);
@@ -42,6 +43,7 @@ export class InputController {
     this.handleTouchCancel = this.#onTouchCancel.bind(this);
 
     window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('keyup', this.handleKeyUp);
     targetElement.addEventListener('dblclick', this.handleDblClick);
     targetElement.addEventListener('touchstart', this.handleTouchStart, { passive: true });
     targetElement.addEventListener('touchmove', this.handleTouchMove, { passive: false });
@@ -74,6 +76,13 @@ export class InputController {
       event.code === 'KeyP'
     ) {
       this.handlers.onPauseToggle?.();
+    }
+  }
+
+  #onKeyUp(event) {
+    // Prevent Spacebar keyup from triggering click on focused HUD/modal buttons
+    if (event.code === 'Space') {
+      event.preventDefault();
     }
   }
 
@@ -203,6 +212,7 @@ export class InputController {
 
   dispose() {
     window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keyup', this.handleKeyUp);
     this.targetElement.removeEventListener('dblclick', this.handleDblClick);
     this.targetElement.removeEventListener('touchstart', this.handleTouchStart);
     this.targetElement.removeEventListener('touchmove', this.handleTouchMove);

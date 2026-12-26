@@ -57,12 +57,12 @@ npm test
 ```
 Runs all 14 test suites (`node --test tests/*.test.mjs`, 58 test cases covering physics, controls, 10-thief progression, loot relay, coins/diamonds, diamond revive, mobile portrait camera framing, and full E2E campaign simulation).
 
-### Build & Package for Poki / CrazyGames HTML5 Upload
+### Build & Package HTML5 Release Bundle
 ```powershell
-npm run prepare:poki
+npm run package:web
 ```
-- Runs `npm test`, builds a minified production `dist/`, optimizes icons, saves 3 gameplay screenshots (`.png` + `.jpg`) into `photo/`, and packages `thief-chaser-poki.zip` with `index.html` at the archive root.
-- `vite.config.js` sets `base: './'` with `PokiBridge.js` (`gameLoadingFinished`, `gameplayStart`, `gameplayStop`, ad-blocker safe fallback) for both Poki Developer Portal and CrazyGames compatibility.
+- Runs `npm test`, builds a minified production `dist/`, optimizes icons, saves 3 gameplay screenshots (`.png` + `.jpg`) into `photo/`, and packages `thief-chaser-web.zip` with `index.html` at the archive root.
+- `vite.config.js` sets `base: './'` so `dist/index.html` uses relative `./assets/` paths ready for any static host or web distribution package.
 
 ---
 

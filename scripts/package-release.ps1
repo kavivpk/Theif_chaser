@@ -5,6 +5,18 @@ Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+# Remove legacy portal-named files & archives if present
+$legacyFiles = @(
+  (Join-Path $root 'src\game\systems\PokiBridge.js'),
+  (Join-Path $root 'scripts\prepare-poki.ps1'),
+  (Join-Path $root 'thief-chase-3d-poki.zip'),
+  (Join-Path $root 'thief-chase-3d-crazygames.zip'),
+  (Join-Path $root 'thief-chaser-poki.zip')
+)
+foreach ($f in $legacyFiles) {
+  if (Test-Path $f) { Remove-Item $f -Force }
+}
+
 $photoDir = Join-Path $root 'photo'
 $publicDir = Join-Path $root 'public'
 New-Item -ItemType Directory -Force -Path $photoDir | Out-Null
@@ -64,20 +76,20 @@ function Resize-And-Export {
 $brainDir = 'C:\Users\Kaviyarasan\.gemini\antigravity\brain\c738f76d-556f-402f-8a0d-61708902129a'
 $uploadsDir = Join-Path $brainDir '.user_uploaded'
 
-# 1. Populate photo/ with 3 actual gameplay screenshots in BOTH PNG and JPEG formats
+# 1. Populate photo/ with 3 gameplay screenshots in BOTH PNG and JPEG formats
 $shot1Src = Join-Path $uploadsDir 'media_1797869090069_50c9b997.jpg'
 $shot2Src = Join-Path $uploadsDir 'media_1797267435593_2ae37632.jpg'
 $shot3Src = Join-Path $brainDir 'title_cover_thief_chaser_1798181275119.jpg'
 
-$ok1 = Resize-And-Export -SourcePath $shot1Src `
+Resize-And-Export -SourcePath $shot1Src `
   -OutPng (Join-Path $photoDir 'gameplay-1-desktop.png') `
   -OutJpg (Join-Path $photoDir 'gameplay-1-desktop.jpg') `
-  -MaxWidth 1280 -JpgQuality 84
+  -MaxWidth 1280 -JpgQuality 84 | Out-Null
 
-$ok2 = Resize-And-Export -SourcePath $shot2Src `
+Resize-And-Export -SourcePath $shot2Src `
   -OutPng (Join-Path $photoDir 'gameplay-2-mobile.png') `
   -OutJpg (Join-Path $photoDir 'gameplay-2-mobile.jpg') `
-  -MaxWidth 720 -JpgQuality 84
+  -MaxWidth 720 -JpgQuality 84 | Out-Null
 
 $ok3 = Resize-And-Export -SourcePath $shot3Src `
   -OutPng (Join-Path $photoDir 'gameplay-3-city-chase.png') `
@@ -88,7 +100,7 @@ if ($ok3) {
   Copy-Item (Join-Path $photoDir 'gameplay-3-city-chase.jpg') (Join-Path $photoDir 'title-cover.jpg') -Force
 }
 
-# 2. Shrink public/title-icon.jpg to crisp 256x256 icon & keep unused heavy cover out of dist/ for fast Poki C2P
+# 2. Shrink public/title-icon.jpg to crisp 256x256 icon & keep heavy cover out of dist/
 $iconSrc = Join-Path $publicDir 'title-icon.jpg'
 if (Test-Path $iconSrc) {
   $tmpIcon = Join-Path $publicDir 'title-icon.opt.jpg'
@@ -112,20 +124,17 @@ Write-Host "`n[3/4] Building compact production bundle..." -ForegroundColor Cyan
 npm run build
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 4. Measure dist/ size & package Poki-ready root-level ZIP
+# 4. Measure dist/ size & package standalone root-level HTML5 ZIP
 $distDir = Join-Path $root 'dist'
 $distFiles = Get-ChildItem $distDir -File -Recurse
 $totalBytes = ($distFiles | Measure-Object -Property Length -Sum).Sum
 $totalMB = [math]::Round($totalBytes / 1MB, 3)
 
-Write-Host "`n[4/4] Poki dist/ bundle summary:" -ForegroundColor Cyan
+Write-Host "`n[4/4] Release dist/ bundle summary:" -ForegroundColor Cyan
 ($distFiles | Select-Object Name, @{Name='KB';Expression={[math]::Round($_.Length / 1KB, 2)}} | Format-Table -AutoSize | Out-String) | Write-Host
-Write-Host ("Total files: {0} | Total unzipped size: {1} MB (Poki initial target: < 5 MB)" -f $distFiles.Count, $totalMB) -ForegroundColor Green
+Write-Host ("Total files: {0} | Total unzipped size: {1} MB" -f $distFiles.Count, $totalMB) -ForegroundColor Green
 
-$oldZip = Join-Path $root 'thief-chase-3d-poki.zip'
-if (Test-Path $oldZip) { Remove-Item $oldZip -Force }
-
-$pokiZip = Join-Path $root 'thief-chaser-poki.zip'
-Compress-Archive -Path (Join-Path $distDir '*') -DestinationPath $pokiZip -Force
-$zipKB = [math]::Round((Get-Item $pokiZip).Length / 1KB, 1)
-Write-Host ("Created Poki upload archive: {0} ({1} KB)" -f $pokiZip, $zipKB) -ForegroundColor Green
+$webZip = Join-Path $root 'thief-chaser-web.zip'
+Compress-Archive -Path (Join-Path $distDir '*') -DestinationPath $webZip -Force
+$zipKB = [math]::Round((Get-Item $webZip).Length / 1KB, 1)
+Write-Host ("Created HTML5 release archive: {0} ({1} KB)" -f $webZip, $zipKB) -ForegroundColor Green

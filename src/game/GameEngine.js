@@ -15,7 +15,6 @@ import { DualHealthSystem } from './systems/HealthSystem.js';
 import { ThiefProgression } from './systems/ThiefProgression.js';
 import { SettingsManager } from './systems/SettingsManager.js';
 import { AudioSystem } from './systems/AudioSystem.js';
-import { PokiBridge } from './systems/PokiBridge.js';
 import { buildRadarSnapshot } from './systems/RadarSnapshot.js';
 import { CollectibleModelCache } from './world/CollectibleModels.js';
 import { MedicineModelCache } from './world/MedicineModels.js';
@@ -53,7 +52,6 @@ export class GameEngine {
     this.settingsManager = new SettingsManager();
     const initialSettings = this.settingsManager.getSettings();
     this.audio = new AudioSystem(initialSettings);
-    this.poki = new PokiBridge();
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
@@ -176,9 +174,6 @@ export class GameEngine {
     // Pre-compile shaders & warm first frame
     this.renderer.compile(this.scene, this.cameraController.camera);
     this.renderer.render(this.scene, this.cameraController.camera);
-    this.poki.init().then(() => {
-      if (!this.disposed) this.poki.gameLoadingFinished();
-    });
   }
 
   get isGameOver() {
@@ -197,7 +192,6 @@ export class GameEngine {
     this.mode = 'playing';
     this.cameraController.startIntroTransition();
     this.audio.startMusic();
-    this.poki.gameplayStart();
     this.callbacks.onModeChange?.(this.mode);
     return true;
   }
@@ -206,7 +200,6 @@ export class GameEngine {
     if (this.disposed || this.mode !== 'playing') return false;
     this.mode = 'paused';
     this.audio.pauseMusic();
-    this.poki.gameplayStop();
     this.callbacks.onModeChange?.(this.mode);
     return true;
   }
@@ -216,7 +209,6 @@ export class GameEngine {
     this.lastTime = performance.now();
     this.mode = 'playing';
     this.audio.resumeMusic();
-    this.poki.gameplayStart();
     this.callbacks.onModeChange?.(this.mode);
     return true;
   }
@@ -234,7 +226,6 @@ export class GameEngine {
   returnToMenu() {
     if (this.disposed) return;
     this.audio.stopMusic();
-    this.poki.gameplayStop();
     this.#resetRunState();
     this.mode = 'menu';
     this.cameraController.snapToMenuShowcase();
@@ -251,7 +242,6 @@ export class GameEngine {
     this.mode = 'playing';
     this.cameraController.snapToPlayer(0, 0);
     this.audio.startMusic();
-    this.poki.gameplayStart();
     this.callbacks.onModeChange?.(this.mode);
     this.callbacks.onRestart?.();
     this.renderer.render(this.scene, this.cameraController.camera);
@@ -314,7 +304,6 @@ export class GameEngine {
     this.callbacks.onModeChange?.(this.mode);
 
     this.audio.resumeMusic();
-    this.poki.gameplayStart();
     this.lastTime = performance.now();
   }
 
@@ -337,7 +326,6 @@ export class GameEngine {
     this.audio.unlock();
     this.audio.playDiamond();
     this.audio.startMusic();
-    this.poki.gameplayStart();
     this.lastTime = performance.now();
 
     this.callbacks.onWalletChange?.(spend.wallet);
@@ -473,7 +461,6 @@ export class GameEngine {
           this.lootRelay.clear();
           this.mode = 'victory';
           this.audio.pauseMusic();
-          this.poki.gameplayStop();
           const totalDistance = Math.floor(this.player.distance);
           const totalScore = totalDistance + this.score;
           const { bestScore, isNewBest } =
@@ -721,7 +708,6 @@ export class GameEngine {
     this.mode = 'gameover';
     this.audio.stopMusic();
     this.audio.playGameOver();
-    this.poki.gameplayStop();
 
     const finalDistance = Math.floor(this.player.distance);
     const finalScore = finalDistance + this.score;
@@ -819,7 +805,6 @@ export class GameEngine {
     window.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
 
-    this.poki.gameplayStop();
     this.audio.dispose();
     this.input.dispose();
     this.collectibleManager.dispose();
