@@ -49,7 +49,7 @@ export class GameEngine {
     this.radarEmitTimer = 0;
     this.throwOrigin = new THREE.Vector3();
 
-    this.settingsManager = new SettingsManager();
+    this.settingsManager = new SettingsManager(undefined, { freshPlayerStart: true });
     const initialSettings = this.settingsManager.getSettings();
     this.audio = new AudioSystem(initialSettings);
 
@@ -263,6 +263,7 @@ export class GameEngine {
     this.lastReportedThiefHp = -1;
 
     const firstProfile = this.progression.reset();
+    this.settingsManager.resetPlayerProgress();
     this.player.reset();
     this.thief.reset(firstProfile);
     this.lootRelay.clear();
@@ -283,6 +284,8 @@ export class GameEngine {
     this.callbacks.onDistanceChange?.(0);
     this.callbacks.onCoinsChange?.(0);
     this.callbacks.onDiamondsChange?.(0);
+    this.callbacks.onWalletChange?.(this.settingsManager.getWallet());
+    this.callbacks.onBestScoreChange?.(this.settingsManager.getBestScore());
     this.callbacks.onHeldItemChange?.(null);
     this.#emitThiefInfo();
     this.lastTime = performance.now();

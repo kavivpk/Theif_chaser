@@ -29,12 +29,32 @@ function clamp(val, min, max, fallback) {
 }
 
 export class SettingsManager {
-  constructor(storage = getDefaultStorage()) {
+  constructor(storage = getDefaultStorage(), options = {}) {
     this.storage = storage;
+    this.freshPlayerStart = Boolean(options.freshPlayerStart);
     this.settings = this.loadSettings();
-    this.bestScore = this.loadBestScore();
-    this.totalCoins = this.#loadNonNegInt(TOTAL_COINS_KEY);
-    this.totalDiamonds = this.#loadNonNegInt(TOTAL_DIAMONDS_KEY);
+
+    if (this.freshPlayerStart) {
+      this.bestScore = 0;
+      this.totalCoins = 0;
+      this.totalDiamonds = 0;
+      this.#clearPlayerProgressStorage();
+    } else {
+      this.bestScore = this.loadBestScore();
+      this.totalCoins = this.#loadNonNegInt(TOTAL_COINS_KEY);
+      this.totalDiamonds = this.#loadNonNegInt(TOTAL_DIAMONDS_KEY);
+    }
+  }
+
+  #clearPlayerProgressStorage() {
+    if (!this.storage) return;
+    try {
+      this.storage.removeItem?.(BEST_SCORE_KEY);
+      this.storage.removeItem?.(TOTAL_COINS_KEY);
+      this.storage.removeItem?.(TOTAL_DIAMONDS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   #loadNonNegInt(key) {
@@ -48,12 +68,27 @@ export class SettingsManager {
   }
 
   #saveValue(key, val) {
-    if (!this.storage) return;
+    if (!this.storage || this.freshPlayerStart) return;
     try {
       this.storage.setItem(key, String(val));
     } catch {
       // Ignore storage quota errors
     }
+  }
+
+  resetWallet() {
+    this.totalCoins = 0;
+    this.totalDiamonds = 0;
+    this.#saveValue(TOTAL_COINS_KEY, 0);
+    this.#saveValue(TOTAL_DIAMONDS_KEY, 0);
+    return this.getWallet();
+  }
+
+  resetPlayerProgress() {
+    this.resetWallet();
+    this.bestScore = 0;
+    this.#saveValue(BEST_SCORE_KEY, 0);
+    return { bestScore: 0, wallet: this.getWallet() };
   }
 
   getWallet() {
@@ -167,7 +202,7 @@ export class SettingsManager {
     const isNewBest = cleanScore > this.bestScore;
     if (isNewBest) {
       this.bestScore = cleanScore;
-      if (this.storage) {
+      if (this.storage && !this.freshPlayerStart) {
         try {
           this.storage.setItem(BEST_SCORE_KEY, String(this.bestScore));
         } catch {

@@ -217,3 +217,34 @@ test('Diamond revive restores full player HP, clears nearby obstacles, keeps pro
   obstacles.dispose();
   player.dispose();
 });
+
+test('freshPlayerStart ensures every new player/session starts at 0 coins, 0 diamonds, and 0 best score', () => {
+  const store = new Map([
+    ['thief_chase_3d_best_score_v1', '2500'],
+    ['thief_chase_3d_total_coins_v1', '468'],
+    ['thief_chase_3d_total_diamonds_v1', '3'],
+  ]);
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+
+  // Even if old localStorage data exists, freshPlayerStart begins at 0 for new member
+  const session = new SettingsManager(mockStorage, { freshPlayerStart: true });
+  assert.deepEqual(session.getWallet(), { coins: 0, diamonds: 0 });
+  assert.equal(session.getBestScore(), 0);
+
+  // Within the active run, claimed diamond works for revive on Game Over
+  session.addCoins(25);
+  session.addDiamonds(1);
+  session.updateBestScore(640);
+  assert.deepEqual(session.getWallet(), { coins: 25, diamonds: 1 });
+  assert.equal(session.spendDiamonds(1).success, true);
+
+  // Starting next player/run resets coins, diamonds, and best score cleanly to 0
+  session.resetPlayerProgress();
+  assert.deepEqual(session.getWallet(), { coins: 0, diamonds: 0 });
+  assert.equal(session.getBestScore(), 0);
+  assert.equal(new SettingsManager(mockStorage, { freshPlayerStart: true }).getBestScore(), 0);
+});
